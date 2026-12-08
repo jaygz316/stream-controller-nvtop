@@ -119,9 +119,10 @@ def resolve_nvtop_command():
 class NvtopDataFetcher:
     """Thread-safe shared cache for `nvtop -s` JSON snapshots."""
 
-    def __init__(self, cache_ttl=0.8, timeout=1.5):
+    def __init__(self, cache_ttl=0.8, timeout=1.5, clock=time.monotonic):
         self.cache_ttl = cache_ttl
         self.timeout = timeout
+        self._clock = clock
         self._cached_data = None
         self._cached_time = 0.0
         self._lock = threading.Lock()
@@ -129,7 +130,7 @@ class NvtopDataFetcher:
 
     def get_gpu_data(self):
         """Return cached GPU list or fetch a fresh snapshot when cache expires."""
-        now = time.time()
+        now = self._clock()
         with self._lock:
             if self._cached_data is not None and (now - self._cached_time) < self.cache_ttl:
                 return self._cached_data

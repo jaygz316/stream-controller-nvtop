@@ -93,13 +93,12 @@ class TestNvtopDataFetcher(unittest.TestCase):
 
     def test_fetcher_caches_and_refreshes(self):
         sample_text = (FIXTURES_DIR / "nvtop_sample.json").read_text(encoding="utf-8")
-        fetcher = NvtopDataFetcher(cache_ttl=0.8)
+        fetcher = NvtopDataFetcher(cache_ttl=0.8, clock=iter([100.0, 100.2, 101.0]).__next__)
 
         proc_ok = MagicMock(returncode=0, stdout=sample_text, stderr="")
         with (
             patch("actions.NvtopAction.parser.resolve_nvtop_command", return_value=["nvtop", "-s"]),
             patch("actions.NvtopAction.parser.subprocess.run", return_value=proc_ok) as mock_run,
-            patch("actions.NvtopAction.parser.time.time", side_effect=[100.0, 100.2, 101.0]),
         ):
             first = fetcher.get_gpu_data()
             second = fetcher.get_gpu_data()
@@ -112,7 +111,7 @@ class TestNvtopDataFetcher(unittest.TestCase):
 
     def test_fetcher_returns_stale_cache_on_error(self):
         sample_text = (FIXTURES_DIR / "nvtop_sample.json").read_text(encoding="utf-8")
-        fetcher = NvtopDataFetcher(cache_ttl=0.8)
+        fetcher = NvtopDataFetcher(cache_ttl=0.8, clock=iter([10.0, 15.0]).__next__)
 
         proc_ok = MagicMock(returncode=0, stdout=sample_text, stderr="")
         proc_err = MagicMock(returncode=1, stdout="", stderr="nvtop failed")
@@ -120,7 +119,6 @@ class TestNvtopDataFetcher(unittest.TestCase):
         with (
             patch("actions.NvtopAction.parser.resolve_nvtop_command", return_value=["nvtop", "-s"]),
             patch("actions.NvtopAction.parser.subprocess.run", side_effect=[proc_ok, proc_err]),
-            patch("actions.NvtopAction.parser.time.time", side_effect=[10.0, 15.0]),
         ):
             first = fetcher.get_gpu_data()
             second = fetcher.get_gpu_data()
