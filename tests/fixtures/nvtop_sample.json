@@ -1,0 +1,32 @@
+[
+  {
+    "device_name": "NVIDIA GeForce RTX 4090",
+    "gpu_clock": "2520MHz",
+    "mem_clock": "10501MHz",
+    "temp": "65C",
+    "fan_speed": "45%",
+    "power_draw": "245.5W",
+    "gpu_util": "42%",
+    "encode_decode": "10%",
+    "mem_util": "35%",
+    "mem_total": "24GB",
+    "mem_used": "8.4GB",
+    "mem_free": "15.6GB",
+    "processes": []
+  },
+  {
+    "device_name": "Raptor Lake-S GT1 (UHD Graphics 770)",
+    "gpu_clock": "0MHz",
+    "mem_clock": null,
+    "temp": null,
+    "fan_speed": "CPU Fan",
+    "power_draw": null,
+    "gpu_util": "0%",
+    "encode_decode": "0%",
+    "mem_util": null,
+    "mem_total": "67111092224",
+    "mem_used": "90505216",
+    "mem_free": "67020587008",
+    "processes": []
+  }
+]

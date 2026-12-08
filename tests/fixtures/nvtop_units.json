@@ -1,0 +1,22 @@
+[
+  {
+    "device_name": "AMD Radeon RX 7900 XTX",
+    "gpu_clock": "950 MHz",
+    "temp": "140F",
+    "power_draw": "180.2 W",
+    "gpu_util": "72% (avg)",
+    "mem_util": "55%",
+    "mem_total": null,
+    "mem_used": "512MB"
+  },
+  {
+    "device_name": "Legacy Test GPU",
+    "gpu_clock": null,
+    "temp": "none",
+    "power_draw": "",
+    "gpu_util": "null",
+    "mem_util": "25%",
+    "mem_total": "1024KB",
+    "mem_used": "256KB"
+  }
+]
