@@ -1,0 +1,31 @@
+{
+  "nvtop_snapshot_format_version": 1,
+  "time": 58824282,
+  "devices": [
+    {
+      "device_name": "NVIDIA GeForce RTX 3090 Ti",
+      "gpu_clock": 1140000000,
+      "mem_clock": 5001000000,
+      "temp": 299150,
+      "fan_speed": 0,
+      "power_draw": 54847,
+      "gpu_util": 26,
+      "mem_util": 8,
+      "mem_total": 24146608128,
+      "mem_used": 2092498944,
+      "mem_free": 21609447424,
+      "processes": []
+    },
+    {
+      "device_name": "Integrated GPU",
+      "gpu_clock": null,
+      "temp": null,
+      "power_draw": null,
+      "gpu_util": 3,
+      "mem_util": null,
+      "mem_total": null,
+      "mem_used": null,
+      "processes": []
+    }
+  ]
+}

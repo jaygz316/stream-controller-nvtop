@@ -63,6 +63,32 @@ def parse_mem_to_bytes(val_str):
     return val * multiplier
 
 
+def _scaled(value, divisor, offset=0):
+    """Convert a raw nvtop 4 number, passing null through."""
+    return None if value is None else (value - offset) / divisor
+
+
+def normalize_snapshot(data):
+    """Return the list of GPUs from an nvtop snapshot, whatever its version.
+
+    nvtop 3 prints a list of devices whose values are strings with a unit
+    ("65C"). nvtop 4 prints an object with the list under "devices", and its
+    values are numbers: temperature in millikelvin, power in milliwatts and
+    clocks in Hz. Convert those to the C, W and MHz used by nvtop 3.
+    """
+    if not isinstance(data, dict):
+        return data
+
+    gpus = []
+    for device in data["devices"]:
+        gpu = dict(device)
+        gpu["temp"] = _scaled(device.get("temp"), 1000, offset=273150)
+        gpu["power_draw"] = _scaled(device.get("power_draw"), 1000)
+        gpu["gpu_clock"] = _scaled(device.get("gpu_clock"), 1_000_000)
+        gpus.append(gpu)
+    return gpus
+
+
 def parse_gpu_metrics(gpu):
     """Extract normalized GPU metric values from a single nvtop device dict."""
     gpu_util = parse_nvtop_val(gpu.get("gpu_util"), "%")
@@ -146,7 +172,7 @@ class NvtopDataFetcher:
                     timeout=self.timeout,
                 )
                 if result.returncode == 0:
-                    data = json.loads(result.stdout)
+                    data = normalize_snapshot(json.loads(result.stdout))
                     self._cached_data = data
                     self._cached_time = now
                     return data
