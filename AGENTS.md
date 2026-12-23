@@ -27,7 +27,8 @@
 ├── tests/
 │   ├── fixtures/
 │   │   ├── nvtop_sample.json                # Multi-GPU sample nvtop -s fixture (NVIDIA + Intel UHD)
-│   │   └── nvtop_units.json                 # Edge-case units/null-value fixture
+│   │   ├── nvtop_units.json                 # Edge-case units/null-value fixture
+│   │   └── nvtop_v4.json                    # nvtop 4 snapshot object with numeric SI values
 │   ├── test_parser.py                       # Unit tests for parsing, unit conversion, and NvtopDataFetcher caching
 │   ├── test_renderer.py                     # Unit tests for view resolution, Pillow key/error rendering, FontCache
 │   └── test_action.py                       # Unit tests for NvtopPlugin & NvtopAction with stubbed StreamController/GTK
@@ -40,7 +41,7 @@
 1. StreamController loads `main.py` as a package module and instantiates `NvtopPlugin`, registering `NvtopAction` (`com_jay_NvtopPlugin::NvtopAction`).
 2. `NvtopAction.on_ready()` initializes default settings (`selected_gpu_index`, `color_theme`, `view_mode`, `update_interval`, `current_view_idx`) and calls `update_display(force=True)`.
 3. `NvtopAction.on_tick()` polls according to `update_interval`. `NvtopAction.on_key_up()` cycles `current_view_idx` across views `0..5` when `view_mode == "Cycle on Press"`.
-4. `NvtopDataFetcher.get_gpu_data()` in `parser.py` shares a thread-safe 0.8s snapshot cache across all button instances, running `nvtop -s` (or `flatpak-spawn --host --directory=/ nvtop -s`).
+4. `NvtopDataFetcher.get_gpu_data()` in `parser.py` shares a thread-safe 0.8s snapshot cache across all button instances, running `nvtop -s` (or `flatpak-spawn --host --directory=/ nvtop -s`). `normalize_snapshot()` converts nvtop 4 snapshots to the nvtop 3 device list.
 5. `parse_gpu_metrics()` normalizes `gpu_util`, `mem_util`, `temp`, `power_draw`, `gpu_clock`, `used_bytes`, and `total_bytes`.
 6. `NvtopAction` appends metrics to bounded `deque(maxlen=20)` history buffers and calls `renderer.render_key_image()` (views `0–4`: sparkline metric views; view `5`: 2x2 summary panel), passing the resulting RGBA `PIL.Image` to `self.set_media(image=img)`.
 

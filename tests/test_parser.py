@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 
 from actions.NvtopAction.parser import (
     NvtopDataFetcher,
+    normalize_snapshot,
     parse_gpu_metrics,
     parse_mem_to_bytes,
     parse_nvtop_val,
@@ -76,6 +77,29 @@ class TestParserHelpers(unittest.TestCase):
         self.assertEqual(legacy["power_draw"], 0.0)
         self.assertEqual(legacy["gpu_clock"], 0.0)
 
+    def test_normalize_snapshot_v4(self):
+        data = json.loads((FIXTURES_DIR / "nvtop_v4.json").read_text(encoding="utf-8"))
+        gpus = normalize_snapshot(data)
+        self.assertEqual(len(gpus), 2)
+
+        nvidia = parse_gpu_metrics(gpus[0])
+        self.assertEqual(nvidia["device_name"], "NVIDIA GeForce RTX 3090 Ti")
+        self.assertEqual(nvidia["gpu_util"], 26.0)
+        self.assertAlmostEqual(nvidia["mem_util"], (2092498944 / 24146608128) * 100.0, places=4)
+        self.assertAlmostEqual(nvidia["temp"], 26.0)
+        self.assertAlmostEqual(nvidia["power_draw"], 54.847)
+        self.assertAlmostEqual(nvidia["gpu_clock"], 1140.0)
+
+        integrated = parse_gpu_metrics(gpus[1])
+        self.assertEqual(integrated["gpu_util"], 3.0)
+        self.assertEqual(integrated["temp"], 0.0)
+        self.assertEqual(integrated["power_draw"], 0.0)
+        self.assertEqual(integrated["gpu_clock"], 0.0)
+
+    def test_normalize_snapshot_leaves_v3_unchanged(self):
+        data = json.loads((FIXTURES_DIR / "nvtop_sample.json").read_text(encoding="utf-8"))
+        self.assertIs(normalize_snapshot(data), data)
+
 
 class TestNvtopDataFetcher(unittest.TestCase):
     def test_resolve_nvtop_command_variants(self):
@@ -108,6 +132,20 @@ class TestNvtopDataFetcher(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(third, first)
         self.assertEqual(mock_run.call_count, 2)
+
+    def test_fetcher_returns_device_list_for_v4(self):
+        sample_text = (FIXTURES_DIR / "nvtop_v4.json").read_text(encoding="utf-8")
+        fetcher = NvtopDataFetcher()
+
+        proc_ok = MagicMock(returncode=0, stdout=sample_text, stderr="")
+        with (
+            patch("actions.NvtopAction.parser.resolve_nvtop_command", return_value=["nvtop", "-s"]),
+            patch("actions.NvtopAction.parser.subprocess.run", return_value=proc_ok),
+        ):
+            gpus = fetcher.get_gpu_data()
+
+        self.assertIsInstance(gpus, list)
+        self.assertEqual(gpus[0]["device_name"], "NVIDIA GeForce RTX 3090 Ti")
 
     def test_fetcher_returns_stale_cache_on_error(self):
         sample_text = (FIXTURES_DIR / "nvtop_sample.json").read_text(encoding="utf-8")
